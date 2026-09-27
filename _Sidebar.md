@@ -1,10 +1,16 @@
-## Cirava Wiki
+## Cirava
 
 - [Home](Home)
-- [Getting Started](Getting-Started)
-- Google
-  - [OAuth setup](Google-OAuth-Setup)
-  - [Authentication internals](Authentication-Internals)
-- [Architecture and data flow](Architecture-and-Data-Flow)
+- [Get started](Getting-Started)
+- [Google sign-in](Google-OAuth-Setup)
+- [Upload](Uploading)
+- [Download](Downloading)
+- [Transfers and tray](Transfers)
 - [Troubleshooting](Troubleshooting)
+- [Privacy and security](Privacy-and-security)
+
+### Technical notes
+
+- [Architecture and data flow](Architecture-and-Data-Flow)
+- [Authentication internals](Authentication-Internals)
 - [GitHub repository](https://github.com/B1progame/Cirava)

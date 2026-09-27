@@ -1,45 +1,37 @@
 # Troubleshooting
 
-## Google says the app is not configured or the account is not allowed
+## Google will not let me sign in
 
-- Confirm the OAuth client is **Desktop app**, not Web application.
-- Confirm the Google Drive API is enabled in the same Cloud project as the OAuth client.
-- For an External app in Testing, add the exact Google account to **Google Auth Platform → Audience → Test users**.
-- Check whether the project is Internal: only eligible accounts in its Workspace organization can authorize it.
-- Recheck that the full client ID was pasted into Cirava and that it belongs to the project whose consent screen you configured.
-- Run Cirava's Test configuration, then retry sign-in in the system browser.
+Check that the Google Drive API is enabled in the same Cloud project as the OAuth client. The client type must be **Desktop app**. If the OAuth audience is External and still in Testing, add the account you are using to **Test users**. Then run **Test configuration** in Cirava and retry sign-in in the browser.
 
-Google Console wording can change; use the official [Google Drive quickstart](https://developers.google.com/workspace/drive/api/quickstart/python) and [Desktop OAuth guide](https://developers.google.com/identity/protocols/oauth2/native-app) if the navigation labels differ.
+That configuration check only validates the client ID format and network access. It does not test the consent screen. Google also expires some test-user authorizations after seven days. The [Google sign-in setup](Google-OAuth-Setup) page explains the audience and test-user settings.
 
-## Sign-in works, then stops working about a week later
+## Drive is missing folders or actions
 
-For an External OAuth app left in Testing, Google currently expires test-user authorizations after seven days for scopes such as `drive.file`; the associated refresh token expires too. This is Google OAuth publishing behavior, not Cirava's separate **Test data** toggle. See Google's [Audience and testing-user guidance](https://support.google.com/cloud/answer/15549945). Reauthorize while developing; an app intended for broader ongoing use needs the correct publishing/verification review.
+Make sure Cirava is connected to the account that can see the item. Cirava uses Google's `drive.file` scope, which does not give it blanket access to every item in Drive. A folder can exist in Drive and still be unavailable to Cirava unless it has been opened with or shared with the app. Shared Drive operations also depend on the signed-in user's permissions. Read the [scope notes](Google-OAuth-Setup#important-drivefile-scope-limitation) before changing OAuth settings.
 
-## Drive shows fewer files or folders than expected
+## Upload does not start
 
-Cirava requests `https://www.googleapis.com/auth/drive.file`, a per-file scope. It does not grant full-Drive listing/access. Check that:
+Confirm the planner has files or a folder selected, the destination is right, and you held **Start upload** until it confirmed. The empty-folder **Upload files** button opens the same planner; it does not start a transfer by itself.
 
-1. Cirava is connected to the intended Google account.
-2. The specific file/folder is accessible to that user and has been opened/shared with the app as required by Google's `drive.file` model.
-3. The selected location is in the expected personal or shared Drive and the user's inherited permissions allow the operation.
+The optional Cobalt test file is a real 20 GB upload to your Google Drive. It uses Drive storage. If Cirava says test data is disabled, choose local files or enable **Test data** in Settings.
 
-Do not create a broader OAuth scope as an ad hoc workaround. Full-drive scopes are restricted and introduce significant verification and privacy requirements. See [Google's scope explanation](https://developers.google.com/workspace/drive/api/guides/api-specific-auth).
+## The transfer shows 0 B/s or does not move
 
-## Cirava says the desktop bridge or file picker is unavailable
+At startup, Cirava may still be creating a Drive session. A paused transfer also reports zero speed. Check the status under the progress panel: **Starting transfer**, **Retrying**, or an error gives more context. If it keeps retrying, check your connection, the account's access to the destination, and available Drive quota. Open **Diagnostics** if the issue continues.
 
-Native file/folder picking and real Google transfers require the installed desktop app. They do not work in a normal browser or in the inspection preview. Close the preview and launch the Windows app. If the desktop app has just opened, wait briefly for the bridge to initialize and retry.
+## A download fails
 
-## Upload or download pauses, retries, or fails
+Check that the destination folder has free space and that the signed-in account can download the item. Folder downloads are ZIP archives. Google Docs, Sheets, and Slides need an export format; they are not ordinary binary downloads.
 
-- Check the Transfers page for the specific failure status and retry details.
-- Verify connectivity and that the local source still exists and is readable.
-- Confirm the Google account has access to the destination and sufficient quota.
-- Leave a paused transfer in the queue and use Resume; do not delete its local transfer state if you want resumability.
-- `429`/rate-limit and transient server/network responses are retried with backoff. Persistent permission, quota, or invalid-file errors require correcting the underlying condition.
-- For Google Docs/Sheets/Slides, use the export-aware download route; those formats are not ordinary binary Drive downloads.
+## The app asks me to run the installer for an update
 
-## OAuth or transfer debugging data
+Cirava uses the installer when the major version increases, such as 1.x to 2.x. Updates within the same major version use the in-app app update, such as 1.1.1 to 1.1.2.
 
-Never post OAuth codes, tokens, client secrets, `Authorization` headers, resumable-upload URLs, private file paths, or an unredacted `transfers.db`. Share only the exact error text after removing account/file identifiers. The [security model](https://github.com/B1progame/Cirava/blob/main/SECURITY.md) describes what must not be logged.
+## The window closed, but Cirava is still running
 
-If the issue persists, report the Cirava version, Windows version, the action being performed, and the redacted error message in a [GitHub issue](https://github.com/B1progame/Cirava/issues).
+Closing the window leaves Cirava in the Windows notification area. Active transfers continue there. Open the tray icon and choose **Open Cirava** to return. Choose **Exit Cirava** when you want to stop the app and its background work.
+
+## Sign-in or transfer keeps failing
+
+Share the Cirava version, Windows version, action you were taking, and the exact error after removing account and file names. Never share OAuth codes, tokens, client secrets, `Authorization` headers, resumable-upload URLs, or an unredacted `transfers.db`. The repository's [security model](https://github.com/B1progame/Cirava/blob/main/SECURITY.md) lists sensitive data to keep out of reports.
