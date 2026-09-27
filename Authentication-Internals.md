@@ -6,7 +6,7 @@ Cirava is a native Windows desktop app with a web-rendered UI. Google OAuth and 
 
 1. The setup UI sends the Desktop OAuth client ID (and optional client secret) to `CiravaApi.save_google_configuration()` in `backend/main.py`. The client ID is format-checked and saved in app settings. An optional secret is placed in the protected credential store.
 2. `CiravaApi.begin_google_login()` creates an `OAuthSession` from `backend/cirava_backend/oauth.py` and opens the system browser.
-3. `OAuthSession` generates a high-entropy PKCE verifier and a separate unpredictable `state`. It derives the S256 challenge and requests an authorization code with `access_type=offline`, the `drive.file` scope, and a loopback redirect URI.
+3. `OAuthSession` generates a high-entropy PKCE verifier and a separate unpredictable `state`. It derives the S256 challenge and requests an authorization code with `access_type=offline`, the full `drive` scope, and a loopback redirect URI.
 4. Before opening the browser, the app binds an HTTP server to `127.0.0.1` on an available port. The callback path is `/oauth/callback`. This avoids a fixed-port collision and keeps the browser outside the embedded app window.
 5. The callback handler accepts Google's code, checks that the returned `state` matches the current login, and rejects OAuth errors or a missing code.
 6. The backend exchanges the code at Google's token endpoint using the same redirect URI and PKCE verifier. A client secret is included only when configured.

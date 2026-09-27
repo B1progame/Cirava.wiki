@@ -32,17 +32,17 @@ Set the application name and user-support email. Add developer contact informati
 - Choose **Internal** only when the app is restricted to users in the owning Google Workspace organization and the Cloud project supports that audience.
 - If an External app is in **Testing**, add every Google account that will sign in to the **Test users** list and save. An account not listed there cannot finish authorization while the app is in this state.
 
-Testing is appropriate for your own development project. For External apps in Testing, Google currently limits the test-user list and expires test-user authorizations after seven days for scopes outside the basic profile/email/OpenID set. Because Cirava requests `drive.file`, expect to authorize again periodically until the OAuth project is appropriately published. See Google's current [test/publishing status guidance](https://support.google.com/cloud/answer/15549945).
+Testing is appropriate for your own development project. For External apps in Testing, Google currently limits the test-user list and expires test-user authorizations after seven days for scopes outside the basic profile/email/OpenID set. Because Cirava requests full Drive access, expect to authorize again periodically until the OAuth project is appropriately published. See Google's current [test/publishing status guidance](https://support.google.com/cloud/answer/15549945).
 
 ### Data Access / scopes
 
-Cirava's code requests this Drive scope:
+Cirava's code requests this Drive scope so it can browse Drive, manage the complete Trash, restore items, and read account storage usage:
 
 ```text
-https://www.googleapis.com/auth/drive.file
+https://www.googleapis.com/auth/drive
 ```
 
-Declare only scopes the app needs in the consent configuration. Do not add the broad `drive` or `drive.readonly` scopes just to make the file list look fuller. Those are restricted scopes with additional verification and policy requirements. Review Google's [Drive API scope table](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) before changing scope configuration.
+Declare only scopes the app needs in the consent configuration. Cirava uses the restricted `drive` scope for its complete Drive and Trash features, so the OAuth project must meet Google's applicable verification and policy requirements before public distribution. Review Google's [Drive API scope table](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) when configuring Data Access.
 
 ## Step 4 — Create a Desktop OAuth client
 
@@ -67,11 +67,11 @@ Cirava starts a local HTTP listener on `127.0.0.1` at an available port for each
 
 The full browser-to-token sequence and local token protection are described in [Authentication Internals](https://github.com/B1progame/Cirava/wiki/Authentication-Internals).
 
-## Important: `drive.file` scope limitation
+## Important: Full Drive scope and verification
 
-`drive.file` is a per-file scope, not permission to enumerate and modify every existing item in the user's Drive. Google describes it as allowing the app to create files and work with files the user opens with the app or explicitly shares with it. Cirava uses a custom Drive browser, so a folder that exists in Drive may not be visible to Cirava if it has not been made accessible to the app under this scope.
+The full `drive` scope lets Cirava browse existing Drive items, show the complete Trash, restore items, empty Trash, and report account storage. This is broader than the previous `drive.file` access, so existing users must reconnect and approve the new permission before these features become available.
 
-If existing folders are missing, first confirm the account is correct, the OAuth consent was granted to this client, and the folder is accessible to the signed-in user and app. Do not “fix” this by silently requesting `drive` or `drive.readonly`; broader access needs an explicit product/security decision and, for restricted scopes, Google's required verification. See [Troubleshooting](https://github.com/B1progame/Cirava/wiki/Troubleshooting#drive-shows-fewer-files-or-folders-than-expected).
+Google classifies this as a restricted scope. Review the consent-screen setup, verification requirements, and Google's [Drive API scope table](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) before distributing an OAuth client that requests it. If access is unavailable, check the signed-in account and whether consent was granted to this client. See [Troubleshooting](https://github.com/B1progame/Cirava/wiki/Troubleshooting#drive-is-missing-folders-or-actions).
 
 ## Official Google references
 

@@ -41,7 +41,7 @@ Google-native Docs, Sheets, and Slides use Drive export operations rather than o
 
 `DriveApiClient` isolates the HTTP v3 endpoints used by the app: file/folder listing, folder/file creation, metadata updates, resumable upload sessions, range downloads, and native-document export. It requests a fresh bearer token from `TokenManager` for authenticated calls. Google Drive API errors are converted to typed errors so retry logic can distinguish retryable statuses from permanent failures.
 
-The current OAuth scope is `drive.file`. Because this is per-file authorization, Drive may not expose arbitrary existing content to Cirava. See [Google OAuth Setup](https://github.com/B1progame/Cirava/wiki/Google-OAuth-Setup#important-drivefile-scope-limitation).
+Cirava requests the full `drive` OAuth scope to browse existing items, manage the complete Trash, restore items, and read storage quota. Google classifies this scope as restricted; existing users must reconnect to approve it. See [Google OAuth Setup](https://github.com/B1progame/Cirava/wiki/Google-OAuth-Setup#important-full-drive-scope-and-verification).
 
 ## Persistence and recovery
 
